@@ -4,11 +4,11 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 
 ## 1. Foundation
 - [x] Project skeleton, settings, liveness check, CI
-- [ ] PostgreSQL in Docker Compose, database session, Alembic, readiness check
+- [x] PostgreSQL in Docker Compose, readiness check
 - [ ] Dockerfile for the API, added to Docker Compose
 
 ## 2. Rubrics and transcripts
-- [ ] Rubric schemas, tables and migration
+- [ ] Alembic, rubric schemas and tables, first migration
 - [ ] Transcript and transcript turn tables and migration
 - [ ] Parse speakers and timestamps from plain text transcripts
 - [ ] Parse WebVTT and SRT files

@@ -1,10 +1,13 @@
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from interview_evidence import __version__
 from interview_evidence.api import health
 from interview_evidence.config import Settings, get_settings
+from interview_evidence.db import build_engine
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -13,6 +16,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         level=settings.log_level,
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
+
+    engine = build_engine(settings)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        engine.dispose()
 
     # The interactive docs stay off in production until the API has authentication.
     docs_url = None if settings.environment == "production" else "/docs"
@@ -24,6 +34,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         docs_url=docs_url,
         redoc_url=None,
         openapi_url=openapi_url,
+        lifespan=lifespan,
     )
+    app.state.engine = engine
     app.include_router(health.router)
     return app

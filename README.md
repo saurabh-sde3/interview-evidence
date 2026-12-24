@@ -10,14 +10,16 @@ built yet. [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes 
 
 ## Run it locally
 
-You need [uv](https://docs.astral.sh/uv/), which also installs Python 3.12 if it is missing.
+You need Docker and [uv](https://docs.astral.sh/uv/), which also installs Python 3.12 if it is missing.
 
 ```bash
+docker compose up -d --wait
 uv sync
 uv run uvicorn --factory interview_evidence.main:create_app --reload
 ```
 
-Then open <http://localhost:8000/docs> or check <http://localhost:8000/health/live>.
+Then open <http://localhost:8000/docs> or check
+<http://localhost:8000/health/ready>, which also confirms that the database is reachable.
 
 Settings come from `IE_*` environment variables or a `.env` file. See `.env.example`.
 
@@ -28,6 +30,8 @@ uv run ruff check .
 uv run ruff format --check .
 uv run pytest
 ```
+
+The tests need the database from Docker Compose to be running.
 
 ## License
 
