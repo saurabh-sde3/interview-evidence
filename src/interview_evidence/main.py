@@ -1,0 +1,29 @@
+import logging
+
+from fastapi import FastAPI
+
+from interview_evidence import __version__
+from interview_evidence.api import health
+from interview_evidence.config import Settings, get_settings
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    logging.basicConfig(
+        level=settings.log_level,
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
+
+    # The interactive docs stay off in production until the API has authentication.
+    docs_url = None if settings.environment == "production" else "/docs"
+    openapi_url = None if settings.environment == "production" else "/openapi.json"
+
+    app = FastAPI(
+        title="Interview Evidence",
+        version=__version__,
+        docs_url=docs_url,
+        redoc_url=None,
+        openapi_url=openapi_url,
+    )
+    app.include_router(health.router)
+    return app

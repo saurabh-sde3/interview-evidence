@@ -1,0 +1,34 @@
+# Interview Evidence
+
+Interview Evidence helps technical recruiters and hiring teams turn an interview transcript and a
+scoring rubric into a draft scorecard. Every rating points to the exact quote that supports it. If
+the transcript has no evidence for a skill, the scorecard says "not covered" instead of guessing.
+A human always makes the final decision.
+
+**Status:** early development. The service skeleton is in place; the scorecard features are not
+built yet. [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
+
+## Run it locally
+
+You need [uv](https://docs.astral.sh/uv/), which also installs Python 3.12 if it is missing.
+
+```bash
+uv sync
+uv run uvicorn --factory interview_evidence.main:create_app --reload
+```
+
+Then open <http://localhost:8000/docs> or check <http://localhost:8000/health/live>.
+
+Settings come from `IE_*` environment variables or a `.env` file. See `.env.example`.
+
+## Checks
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+```
+
+## License
+
+MIT
