@@ -8,7 +8,7 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 - [ ] Dockerfile for the API, added to Docker Compose
 
 ## 2. Rubrics and transcripts
-- [ ] Alembic, rubric schemas and tables, first migration
+- [x] Alembic, rubric schemas and tables, first migration
 - [ ] Transcript and transcript turn tables and migration
 - [ ] Parse speakers and timestamps from plain text transcripts
 - [ ] Parse WebVTT and SRT files

@@ -5,8 +5,8 @@ scoring rubric into a draft scorecard. Every rating points to the exact quote th
 the transcript has no evidence for a skill, the scorecard says "not covered" instead of guessing.
 A human always makes the final decision.
 
-**Status:** early development. The service skeleton is in place; the scorecard features are not
-built yet. [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
+**Status:** early development. The service skeleton and the rubric data model are in place;
+the scorecard features are not built yet. [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
 
 ## Run it locally
 
@@ -15,6 +15,7 @@ You need Docker and [uv](https://docs.astral.sh/uv/), which also installs Python
 ```bash
 docker compose up -d --wait
 uv sync
+uv run alembic upgrade head
 uv run uvicorn --factory interview_evidence.main:create_app --reload
 ```
 
@@ -31,7 +32,11 @@ uv run ruff format --check .
 uv run pytest
 ```
 
-The tests need the database from Docker Compose to be running.
+The tests need the database from Docker Compose to be running. They create their own
+`interview_evidence_test` database and never touch your local data.
+
+After changing a model, create a migration with
+`uv run alembic revision --autogenerate -m "what changed"` and review it.
 
 ## License
 
