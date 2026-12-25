@@ -11,7 +11,7 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 - [x] Alembic, rubric schemas and tables, first migration
 - [x] Transcript and transcript turn tables and migration
 - [x] Parse speakers and timestamps from plain text transcripts
-- [ ] Parse WebVTT and SRT files
+- [x] Parse WebVTT and SRT files
 - [ ] Handle free-form notes that have no speakers
 - [ ] Let a person mark which speaker is the candidate, so questions are never used as evidence
 
