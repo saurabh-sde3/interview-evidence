@@ -10,9 +10,10 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 ## 2. Rubrics and transcripts
 - [x] Alembic, rubric schemas and tables, first migration
 - [x] Transcript and transcript turn tables and migration
-- [ ] Parse speakers and timestamps from plain text transcripts
+- [x] Parse speakers and timestamps from plain text transcripts
 - [ ] Parse WebVTT and SRT files
 - [ ] Handle free-form notes that have no speakers
+- [ ] Let a person mark which speaker is the candidate, so questions are never used as evidence
 
 ## 3. Evidence retrieval
 - [ ] Split transcripts into chunks that keep turn and character positions
