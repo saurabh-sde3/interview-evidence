@@ -5,8 +5,8 @@ scoring rubric into a draft scorecard. Every rating points to the exact quote th
 the transcript has no evidence for a skill, the scorecard says "not covered" instead of guessing.
 A human always makes the final decision.
 
-**Status:** early development. The service skeleton and the rubric data model are in place;
-the scorecard features are not built yet. [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
+**Status:** early development. The service skeleton and the rubric and transcript data models are
+in place; the scorecard features are not built yet. [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
 
 ## Run it locally
 

@@ -1,3 +1,4 @@
+from enum import StrEnum
 from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
@@ -46,3 +47,34 @@ class RubricCreate(BaseModel):
         if len(set(names)) != len(names):
             raise ValueError("skill names must be unique within a rubric")
         return self
+
+
+class TranscriptFormat(StrEnum):
+    TEXT = "text"
+    VTT = "vtt"
+    SRT = "srt"
+    NOTES = "notes"
+
+
+class TurnCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    speaker: _text(100) | None = None
+    # Milliseconds from the start of the recording. The limit is the Postgres integer maximum.
+    start_ms: int | None = Field(default=None, ge=0, le=2**31 - 1)
+    end_ms: int | None = Field(default=None, ge=0, le=2**31 - 1)
+    text: _text(100_000)
+
+    @model_validator(mode="after")
+    def check_times(self) -> Self:
+        if self.end_ms is not None and (self.start_ms is None or self.end_ms < self.start_ms):
+            raise ValueError("a turn cannot end before it starts")
+        return self
+
+
+class TranscriptCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: _text(200)
+    source_format: TranscriptFormat
+    turns: list[TurnCreate] = Field(min_length=1, max_length=20_000)
