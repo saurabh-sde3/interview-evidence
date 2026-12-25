@@ -5,8 +5,21 @@ scoring rubric into a draft scorecard. Every rating points to the exact quote th
 the transcript has no evidence for a skill, the scorecard says "not covered" instead of guessing.
 A human always makes the final decision.
 
-**Status:** early development. The service skeleton and the rubric and transcript data models are
-in place; the scorecard features are not built yet. [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
+**Status:** early development. Rubrics and transcripts can be stored, and transcripts can be parsed.
+There are no endpoints for them yet, and the scorecard features are not built yet.
+[docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
+
+## Transcript formats
+
+| Format | What it accepts |
+| --- | --- |
+| `text` | Turns that start with a name, a timestamp or both, like `[00:01:05] Candidate: ...` |
+| `vtt` | WebVTT, with speakers in `<v Name>` tags or as `Name: ...` |
+| `srt` | SubRip, with speakers as `Name: ...` |
+| `notes` | Free-form notes. Each paragraph or list item is kept as its own entry, without a speaker |
+
+The person uploading chooses the format, because `SQL: strong` in notes looks just like a speaker
+name. When the source doesn't say who spoke, the speaker stays empty instead of being guessed.
 
 ## Run it locally
 
