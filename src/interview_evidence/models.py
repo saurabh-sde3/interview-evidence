@@ -56,6 +56,8 @@ class Transcript(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     title: Mapped[str] = mapped_column(String(200))
     source_format: Mapped[str] = mapped_column(String(20))
+    # The speaker label of the candidate, chosen by a person. Empty until someone marks it.
+    candidate_speaker: Mapped[str | None] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     turns: Mapped[list["TranscriptTurn"]] = relationship(

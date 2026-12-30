@@ -1,7 +1,11 @@
 from sqlalchemy.orm import Session
 
 from interview_evidence.models import Transcript, TranscriptTurn
-from interview_evidence.schemas import TranscriptCreate
+from interview_evidence.schemas import TranscriptCreate, TranscriptFormat
+
+
+class CandidateError(ValueError):
+    """The candidate's words cannot be told apart. The message is safe to show to the user."""
 
 
 def create_transcript(session: Session, data: TranscriptCreate) -> Transcript:
@@ -17,3 +21,30 @@ def create_transcript(session: Session, data: TranscriptCreate) -> Transcript:
     session.add(transcript)
     session.flush()
     return transcript
+
+
+def list_speakers(transcript: Transcript) -> list[str]:
+    """The speaker labels in a transcript, in the order they first speak."""
+    return list(dict.fromkeys(turn.speaker for turn in transcript.turns if turn.speaker))
+
+
+def mark_candidate(session: Session, transcript: Transcript, speaker: str) -> None:
+    """Save which speaker is the candidate. The caller decides when to commit."""
+    if speaker not in list_speakers(transcript):
+        raise CandidateError("This speaker is not in the transcript.")
+    transcript.candidate_speaker = speaker
+    session.flush()
+
+
+def candidate_turns(transcript: Transcript) -> list[TranscriptTurn]:
+    """The only turns that may be used as evidence.
+
+    Turns without a speaker are left out of a conversation, because they could be a question.
+    """
+    if transcript.source_format == TranscriptFormat.NOTES:
+        return list(transcript.turns)
+    if transcript.candidate_speaker is None:
+        if not list_speakers(transcript):
+            raise CandidateError("This transcript does not say who spoke. Add speaker names to it.")
+        raise CandidateError("Mark which speaker is the candidate first.")
+    return [turn for turn in transcript.turns if turn.speaker == transcript.candidate_speaker]

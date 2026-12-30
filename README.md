@@ -21,6 +21,10 @@ There are no endpoints for them yet, and the scorecard features are not built ye
 The person uploading chooses the format, because `SQL: strong` in notes looks just like a speaker
 name. When the source doesn't say who spoke, the speaker stays empty instead of being guessed.
 
+Before a transcript can be used, a person marks which speaker is the candidate. Only that speaker's
+words count as evidence, so a question like "Have you used Kafka?" can never support a rating. Notes
+have no speakers, so every note can be used.
+
 ## Run it locally
 
 You need Docker and [uv](https://docs.astral.sh/uv/), which also installs Python 3.12 if it is missing.
