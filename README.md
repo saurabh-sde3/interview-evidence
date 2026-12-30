@@ -5,8 +5,9 @@ scoring rubric into a draft scorecard. Every rating points to the exact quote th
 the transcript has no evidence for a skill, the scorecard says "not covered" instead of guessing.
 A human always makes the final decision.
 
-**Status:** early development. Rubrics and transcripts can be stored, and transcripts can be parsed.
-There are no endpoints for them yet, and the scorecard features are not built yet.
+**Status:** early development. Rubrics and transcripts can be stored, and transcripts can be parsed
+and split into chunks with embeddings for search. There are no endpoints for them yet, and the
+scorecard features are not built yet.
 [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
 
 ## Transcript formats
@@ -24,6 +25,11 @@ name. When the source doesn't say who spoke, the speaker stays empty instead of 
 Before a transcript can be used, a person marks which speaker is the candidate. Only that speaker's
 words count as evidence, so a question like "Have you used Kafka?" can never support a rating. Notes
 have no speakers, so every note can be used.
+
+## Embeddings
+
+The only embedding provider so far is an offline fake that compares shared words. It is free and
+repeatable, which suits local work and tests, but it does not understand meaning.
 
 ## Run it locally
 

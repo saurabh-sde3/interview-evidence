@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
@@ -15,6 +16,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from interview_evidence.db import Base
+from interview_evidence.embeddings import EMBEDDING_DIMENSIONS
 
 
 class Rubric(Base):
@@ -98,3 +100,34 @@ class TranscriptTurn(Base):
             name="end_after_start",
         ),
     )
+
+
+class TranscriptChunk(Base):
+    """A searchable piece of one candidate turn.
+
+    It stores only where the text is, not a copy of it, so it can never differ from the transcript.
+    """
+
+    __tablename__ = "transcript_chunks"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    turn_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("transcript_turns.id", ondelete="CASCADE")
+    )
+    start_char: Mapped[int]
+    end_char: Mapped[int]
+    embedding_model: Mapped[str] = mapped_column(String(100))
+    # No vector index: a search only looks at one transcript, so comparing every chunk is fast
+    # and, unlike an approximate index, never misses a match.
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
+
+    turn: Mapped[TranscriptTurn] = relationship()
+
+    __table_args__ = (
+        UniqueConstraint("turn_id", "start_char"),
+        CheckConstraint("start_char >= 0 AND end_char > start_char", name="valid_range"),
+    )
+
+    @property
+    def text(self) -> str:
+        return self.turn.text[self.start_char : self.end_char]
