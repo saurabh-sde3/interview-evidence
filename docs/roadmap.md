@@ -17,7 +17,7 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 
 ## 3. Evidence retrieval
 - [x] Split transcripts into chunks that keep turn and character positions
-- [ ] Embedding interface with an offline fake implementation
+- [x] Embedding interface with an offline fake implementation
 - [ ] Store embeddings with pgvector
 - [ ] Find candidate chunks for each rubric skill
 
