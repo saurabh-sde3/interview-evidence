@@ -16,7 +16,7 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 - [x] Let a person mark which speaker is the candidate, so questions are never used as evidence
 
 ## 3. Evidence retrieval
-- [ ] Split transcripts into chunks that keep turn and character positions
+- [x] Split transcripts into chunks that keep turn and character positions
 - [ ] Embedding interface with an offline fake implementation
 - [ ] Store embeddings with pgvector
 - [ ] Find candidate chunks for each rubric skill
