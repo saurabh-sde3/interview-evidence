@@ -26,6 +26,13 @@ Before a transcript can be used, a person marks which speaker is the candidate. 
 words count as evidence, so a question like "Have you used Kafka?" can never support a rating. Notes
 have no speakers, so every note can be used.
 
+## Checking quotes
+
+A model only proposes quotes. Each one is looked up in the passage it was taken from, and dropped if
+the words are not there. Differences in spacing, letter case and quote marks are allowed. A quote
+that is found is widened to whole sentences, so "used Kafka" can't be cut out of "I have never used
+Kafka". What people see is always the transcript's own text, not the model's copy.
+
 ## Models
 
 The embedding model and the language model are both offline fakes for now. They compare shared

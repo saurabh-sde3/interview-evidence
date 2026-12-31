@@ -7,7 +7,8 @@ from interview_evidence.transcripts import candidate_turns
 MAX_CHUNK_CHARS = 800
 MAX_CONTEXT_CHARS = 300
 
-SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n+")
+# One line break is often just a wrapped line, so "I have never\nused it" must stay together.
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n\s*\n")
 
 Span = tuple[int, int]
 

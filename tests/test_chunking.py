@@ -75,6 +75,14 @@ def test_text_without_sentences_is_cut_between_words():
     assert pieces("x" * 25, 10) == ["x" * 10, "x" * 10, "x" * 5]
 
 
+def test_a_line_break_ends_a_sentence_only_with_a_blank_line():
+    assert pieces("I have never\nused it.\nNext one.", 22) == [
+        "I have never\nused it.",
+        "Next one.",
+    ]
+    assert pieces("First part\n\nSecond part", 12) == ["First part", "Second part"]
+
+
 def test_version_numbers_do_not_end_a_sentence():
     assert pieces("We ran Python 3.12 there. It was fast.", 26) == [
         "We ran Python 3.12 there.",
