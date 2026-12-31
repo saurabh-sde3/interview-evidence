@@ -24,7 +24,7 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 ## 4. Evidence extraction
 - [x] LLM provider interface and offline fake provider (the default)
 - [x] Structured output schema for extracted evidence
-- [ ] Evidence extraction service
+- [x] Evidence extraction service
 - [x] Reject quotes that are not in the transcript
 
 ## 5. Scorecards

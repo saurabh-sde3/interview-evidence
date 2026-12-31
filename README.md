@@ -5,9 +5,9 @@ scoring rubric into a draft scorecard. Every rating points to the exact quote th
 the transcript has no evidence for a skill, the scorecard says "not covered" instead of guessing.
 A human always makes the final decision.
 
-**Status:** early development. Rubrics and transcripts can be stored, and transcripts can be parsed
-and searched for the answers closest to each rubric skill. There are no endpoints for them yet, and
-the scorecard features are not built yet.
+**Status:** early development. The code can parse and store a transcript, find the answers closest to
+each rubric skill and collect checked quotes from them. There are no ratings, scorecards or endpoints
+yet.
 [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
 
 ## Transcript formats

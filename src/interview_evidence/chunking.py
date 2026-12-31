@@ -36,19 +36,27 @@ class Chunk:
 
 def chunk_transcript(transcript: Transcript) -> list[Chunk]:
     """Split everything the candidate said into chunks. A chunk never crosses into another turn."""
+    questions = questions_by_turn(transcript)
+    return [
+        Chunk(turn.position, start, end, turn.text[start:end], questions[turn.position])
+        for turn in transcript.turns
+        if turn.position in questions
+        for start, end in split_text(turn.text)
+    ]
+
+
+def questions_by_turn(transcript: Transcript) -> dict[int, str | None]:
+    """What was said before each candidate turn, by the position of that turn."""
     allowed = {turn.position for turn in candidate_turns(transcript)}
-    chunks: list[Chunk] = []
-    context = None
+    questions = {}
+    question = None
     for turn in transcript.turns:
-        if turn.position not in allowed:
+        if turn.position in allowed:
+            questions[turn.position] = question
+        else:
             # The end of a long question is usually the part that gets answered.
-            context = turn.text[-MAX_CONTEXT_CHARS:]
-            continue
-        chunks += [
-            Chunk(turn.position, start, end, turn.text[start:end], context)
-            for start, end in split_text(turn.text)
-        ]
-    return chunks
+            question = turn.text[-MAX_CONTEXT_CHARS:]
+    return questions
 
 
 def split_text(text: str, max_chars: int = MAX_CHUNK_CHARS) -> list[Span]:
