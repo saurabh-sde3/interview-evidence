@@ -44,10 +44,14 @@ class FakeEmbedder:
         return [embed_words(text) for text in texts]
 
 
+def content_words(text: str) -> list[str]:
+    """The words that say what a text is about, in lower case."""
+    return [word for word in WORD.findall(text.lower()) if word not in COMMON_WORDS]
+
+
 def embed_words(text: str) -> list[float]:
-    words = WORD.findall(text.lower())
     # Fall back to something, because the distance to an all-zero vector is undefined.
-    words = [word for word in words if word not in COMMON_WORDS] or words or [text]
+    words = content_words(text) or WORD.findall(text.lower()) or [text]
 
     vector = [0.0] * EMBEDDING_DIMENSIONS
     for word, count in Counter(words).items():

@@ -22,8 +22,8 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 - [x] Find candidate chunks for each rubric skill
 
 ## 4. Evidence extraction
-- [ ] LLM provider interface and offline fake provider (the default)
-- [ ] Structured output schema for extracted evidence
+- [x] LLM provider interface and offline fake provider (the default)
+- [x] Structured output schema for extracted evidence
 - [ ] Evidence extraction service
 - [ ] Reject quotes that are not in the transcript
 

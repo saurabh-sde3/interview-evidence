@@ -26,10 +26,11 @@ Before a transcript can be used, a person marks which speaker is the candidate. 
 words count as evidence, so a question like "Have you used Kafka?" can never support a rating. Notes
 have no speakers, so every note can be used.
 
-## Embeddings
+## Models
 
-The only embedding provider so far is an offline fake that compares shared words. It is free and
-repeatable, which suits local work and tests, but it does not understand meaning.
+The embedding model and the language model are both offline fakes for now. They compare shared
+words, so they are free and repeatable, which suits local work and tests, but they do not understand
+meaning. Real models will plug into the same interfaces.
 
 ## Run it locally
 
