@@ -6,8 +6,8 @@ the transcript has no evidence for a skill, the scorecard says "not covered" ins
 A human always makes the final decision.
 
 **Status:** early development. Rubrics and transcripts can be stored, and transcripts can be parsed
-and split into chunks with embeddings for search. There are no endpoints for them yet, and the
-scorecard features are not built yet.
+and searched for the answers closest to each rubric skill. There are no endpoints for them yet, and
+the scorecard features are not built yet.
 [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
 
 ## Transcript formats

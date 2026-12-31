@@ -19,7 +19,7 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 - [x] Split transcripts into chunks that keep turn and character positions
 - [x] Embedding interface with an offline fake implementation
 - [x] Store embeddings with pgvector
-- [ ] Find candidate chunks for each rubric skill
+- [x] Find candidate chunks for each rubric skill
 
 ## 4. Evidence extraction
 - [ ] LLM provider interface and offline fake provider (the default)
