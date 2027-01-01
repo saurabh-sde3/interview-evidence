@@ -6,8 +6,8 @@ the transcript has no evidence for a skill, the scorecard says "not covered" ins
 A human always makes the final decision.
 
 **Status:** early development. The code can parse and store a transcript, find the answers closest to
-each rubric skill and collect checked quotes from them. There are no ratings, scorecards or endpoints
-yet.
+each rubric skill, collect checked quotes from them and rate a skill from those quotes. There are no
+scorecards or endpoints yet.
 [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
 
 ## Transcript formats
@@ -32,6 +32,12 @@ A model only proposes quotes. Each one is looked up in the passage it was taken 
 the words are not there. Differences in spacing, letter case and quote marks are allowed. A quote
 that is found is widened to whole sentences, so "used Kafka" can't be cut out of "I have never used
 Kafka". What people see is always the transcript's own text, not the model's copy.
+
+## Rating a skill
+
+The model that suggests a score sees only the checked quotes and the rubric levels, not the rest of
+the transcript. It has to say which quotes support the score. A score that is not in the rubric, or
+that points to no quote, is an error and never reaches a scorecard.
 
 ## Models
 

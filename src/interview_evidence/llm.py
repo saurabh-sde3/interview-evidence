@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from interview_evidence.chunking import MAX_CHUNK_CHARS, split_sentences
 from interview_evidence.embeddings import content_words
+from interview_evidence.schemas import RubricLevel
 
 
 class Passage(BaseModel):
@@ -39,6 +40,21 @@ class ProposedEvidence(BaseModel):
     )
 
 
+class ProposedRating(BaseModel):
+    """The score a model suggests for one skill. It is unproven until it has been checked.
+
+    There is no free-text reason on purpose. We could not check one, so people see the rubric's own
+    description of the score and the candidate's own words instead.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    score: int = Field(description="The score of the rubric level that fits the quotes best.")
+    quotes: list[int] = Field(
+        description="The numbers of the quotes that support this score, counted from 1."
+    )
+
+
 class LlmProvider(Protocol):
     """The tasks we need from a language model.
 
@@ -53,12 +69,17 @@ class LlmProvider(Protocol):
         self, skill_name: str, skill_description: str, passages: Sequence[Passage]
     ) -> ProposedEvidence: ...
 
+    def propose_rating(
+        self, skill_name: str, levels: Sequence[RubricLevel], quotes: Sequence[str]
+    ) -> ProposedRating: ...
+
 
 class FakeLlm:
     """Works offline and for free, and always gives the same answer for the same input.
 
-    It picks sentences that share words with the skill. It does not understand them, so use it for
-    local work and tests, not for judging a real interview.
+    It picks sentences that share words with the skill, and the level that shares most words with
+    them. It does not understand them, so use it for local work and tests, not for judging a real
+    interview.
     """
 
     model = "fake-word-match-v1"
@@ -86,3 +107,15 @@ class FakeLlm:
                 matches = sentences[:1]
             quotes += [ProposedQuote(passage=passage.number, quote=quote) for quote in matches]
         return ProposedEvidence(quotes=quotes)
+
+    def propose_rating(
+        self, skill_name: str, levels: Sequence[RubricLevel], quotes: Sequence[str]
+    ) -> ProposedRating:
+        said = set(content_words(" ".join(quotes)))
+
+        def shared_words(level: RubricLevel) -> int:
+            return len(said & set(content_words(level.description)))
+
+        # On a tie the lowest score wins, so the fake never gives credit without a reason.
+        best = max(levels, key=lambda level: (shared_words(level), -level.score))
+        return ProposedRating(score=best.score, quotes=list(range(1, len(quotes) + 1)))

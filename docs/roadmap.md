@@ -28,7 +28,7 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 - [x] Reject quotes that are not in the transcript
 
 ## 5. Scorecards
-- [ ] Rate each skill from verified evidence only
+- [x] Rate each skill from verified evidence only
 - [ ] Mark skills without evidence as "not covered"
 - [ ] Scorecard tables and migration
 - [ ] Human review: change a rating, add a note, finalize
