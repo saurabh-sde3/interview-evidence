@@ -1,12 +1,15 @@
 import pytest
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 
 from interview_evidence.embeddings import FakeEmbedder
 from interview_evidence.indexing import index_transcript
-from interview_evidence.llm import FakeLlm, ProposedEvidence, ProposedQuote
+from interview_evidence.llm import FakeLlm, ProposedEvidence, ProposedQuote, ProposedRating
+from interview_evidence.models import Scorecard, ScorecardQuote, ScorecardSkill
 from interview_evidence.rubrics import create_rubric
-from interview_evidence.schemas import RubricCreate, TranscriptCreate
-from interview_evidence.scorecards import SkillStatus, draft_skills
-from interview_evidence.transcripts import create_transcript, mark_candidate
+from interview_evidence.schemas import RubricCreate, SkillStatus, TranscriptCreate
+from interview_evidence.scorecards import create_scorecard, draft_skills
+from interview_evidence.transcripts import CandidateError, create_transcript, mark_candidate
 
 LEVELS = [
     {"score": 1, "description": "Has never used it"},
@@ -70,3 +73,68 @@ def test_a_skill_with_only_invented_quotes_is_not_covered(session, transcript, r
     assert all(draft.rating is None and draft.evidence == [] for draft in drafts)
     # The reviewer can still see that something went wrong.
     assert [draft.rejected_quotes for draft in drafts] == [1, 1, 1]
+
+
+class FirstQuoteLlm(FakeLlm):
+    """Bases every rating on the first quote only."""
+
+    model = "first-quote"
+
+    def propose_rating(self, skill_name, levels, quotes):
+        return ProposedRating(score=3, quotes=[1])
+
+
+def save_scorecard(session, transcript, rubric, llm=None):
+    return create_scorecard(session, transcript, rubric, FakeEmbedder(), llm or FakeLlm())
+
+
+def test_a_saved_scorecard_can_be_read_back(session, transcript, rubric):
+    scorecard_id = save_scorecard(session, transcript, rubric, FirstQuoteLlm()).id
+    session.commit()
+    session.expunge_all()
+
+    saved = session.get(Scorecard, scorecard_id)
+
+    assert (saved.llm_model, saved.embedding_model) == ("first-quote", FakeEmbedder.model)
+    assert [item.rubric_skill.name for item in saved.skills] == ["Terraform", "Kafka", "Redis"]
+    terraform, kafka, _ = saved.skills
+    assert (terraform.draft_status, terraform.draft_score) == (SkillStatus.NOT_COVERED, None)
+    assert (kafka.draft_status, kafka.draft_score) == (SkillStatus.RATED, 3)
+    # The quote that the score is not based on is kept, and can be told apart.
+    assert [(quote.text, quote.supports_score) for quote in kafka.quotes] == [
+        ("We ran Kafka consumers in production.", True),
+        ("Kafka was fun.", False),
+    ]
+
+
+def test_invented_quotes_are_counted_but_not_saved(session, transcript, rubric):
+    scorecard = save_scorecard(session, transcript, rubric, InventingLlm())
+
+    assert [item.rejected_quotes for item in scorecard.skills] == [1, 1, 1]
+    assert session.scalar(select(func.count()).select_from(ScorecardQuote)) == 0
+
+
+def test_deleting_a_transcript_deletes_its_scorecards(session, transcript, rubric):
+    save_scorecard(session, transcript, rubric)
+    session.delete(transcript)
+    session.flush()
+
+    for table in (Scorecard, ScorecardSkill, ScorecardQuote):
+        assert session.scalar(select(func.count()).select_from(table)) == 0
+
+
+def test_a_rubric_in_use_cannot_be_deleted(session, transcript, rubric):
+    save_scorecard(session, transcript, rubric)
+    session.delete(rubric)
+
+    with pytest.raises(IntegrityError, match="violates"):
+        session.flush()
+
+
+def test_the_candidate_cannot_change_after_a_scorecard(session, transcript, rubric):
+    save_scorecard(session, transcript, rubric)
+
+    mark_candidate(session, transcript, "Candidate")  # Nothing changes, so this is fine.
+    with pytest.raises(CandidateError, match="cannot change"):
+        mark_candidate(session, transcript, "Interviewer")
+    assert transcript.candidate_speaker == "Candidate"

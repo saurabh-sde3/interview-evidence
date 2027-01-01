@@ -6,8 +6,8 @@ the transcript has no evidence for a skill, the scorecard says "not covered" ins
 A human always makes the final decision.
 
 **Status:** early development. The code can parse and store a transcript, find the answers closest to
-each rubric skill, collect checked quotes from them and draft a rating for every skill in a rubric.
-Scorecards are not saved and there are no endpoints yet.
+each rubric skill, collect checked quotes from them and save a draft scorecard with a result for every
+skill in a rubric. There are no endpoints yet.
 [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
 
 ## Transcript formats
@@ -50,6 +50,10 @@ Each skill ends up as one of these:
 Quotes that the score is not based on are kept as well, so a person can see what was left out. The
 number of rejected quotes is kept too. If a skill is "not covered" but quotes were rejected, it is
 worth reading the transcript.
+
+A saved scorecard stores where each quote is in the transcript, not a copy of it. Deleting a
+transcript also deletes its scorecards. A rubric that a scorecard uses cannot be deleted, and the
+candidate of a transcript cannot be changed once it has a scorecard.
 
 ## Models
 

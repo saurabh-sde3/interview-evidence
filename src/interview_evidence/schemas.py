@@ -56,6 +56,20 @@ class TranscriptFormat(StrEnum):
     NOTES = "notes"
 
 
+class SkillStatus(StrEnum):
+    RATED = "rated"
+    # The skill came up, but the quotes do not say enough to choose a level.
+    UNCLEAR = "unclear"
+    NOT_COVERED = "not_covered"
+
+    @classmethod
+    def of(cls, score: int | None, has_quotes: bool) -> Self:
+        """Always worked out and never stored, so it cannot disagree with the evidence."""
+        if score is not None:
+            return cls.RATED
+        return cls.UNCLEAR if has_quotes else cls.NOT_COVERED
+
+
 class TurnCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

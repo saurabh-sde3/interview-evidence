@@ -30,7 +30,7 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 ## 5. Scorecards
 - [x] Rate each skill from verified evidence only
 - [x] Mark skills without evidence as "not covered"
-- [ ] Scorecard tables and migration
+- [x] Scorecard tables and migration
 - [ ] Human review: change a rating, add a note, finalize
 
 ## 6. API

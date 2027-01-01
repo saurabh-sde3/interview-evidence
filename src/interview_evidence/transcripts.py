@@ -1,7 +1,7 @@
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from interview_evidence.models import Transcript, TranscriptChunk, TranscriptTurn
+from interview_evidence.models import Scorecard, Transcript, TranscriptChunk, TranscriptTurn
 from interview_evidence.schemas import TranscriptCreate, TranscriptFormat
 
 
@@ -34,6 +34,10 @@ def mark_candidate(session: Session, transcript: Transcript, speaker: str) -> No
     if speaker not in list_speakers(transcript):
         raise CandidateError("This speaker is not in the transcript.")
     if speaker != transcript.candidate_speaker:
+        scorecards = select(Scorecard.id).where(Scorecard.transcript_id == transcript.id)
+        if session.scalar(scorecards.limit(1)):
+            # Its quotes would suddenly be someone else's words.
+            raise CandidateError("The candidate cannot change once there is a scorecard.")
         # The old chunks hold someone else's words, so they must not be found any more.
         delete_chunks(session, transcript)
     transcript.candidate_speaker = speaker
