@@ -31,7 +31,7 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 - [x] Rate each skill from verified evidence only
 - [x] Mark skills without evidence as "not covered"
 - [x] Scorecard tables and migration
-- [ ] Human review: change a rating, add a note, finalize
+- [x] Human review: change a rating, add a note, finalize
 
 ## 6. API
 - [ ] Rubric endpoints

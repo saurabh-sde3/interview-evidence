@@ -7,7 +7,7 @@ A human always makes the final decision.
 
 **Status:** early development. The code can parse and store a transcript, find the answers closest to
 each rubric skill, collect checked quotes from them and save a draft scorecard with a result for every
-skill in a rubric. There are no endpoints yet.
+skill in a rubric. A person can then review and finalize it. There are no endpoints yet.
 [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
 
 ## Transcript formats
@@ -54,6 +54,14 @@ worth reading the transcript.
 A saved scorecard stores where each quote is in the transcript, not a copy of it. Deleting a
 transcript also deletes its scorecards. A rubric that a scorecard uses cannot be deleted, and the
 candidate of a transcript cannot be changed once it has a scorecard.
+
+## Human review
+
+A draft is only a suggestion. A person goes through every skill and keeps the score, changes it or
+leaves it empty. A change needs a note that says why. The draft score is never overwritten, so it
+stays visible where the person and the model disagreed.
+
+A scorecard can be finalized only when every skill has been reviewed. After that it cannot be changed.
 
 ## Models
 

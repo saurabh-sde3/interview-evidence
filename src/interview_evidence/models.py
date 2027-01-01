@@ -149,6 +149,8 @@ class Scorecard(Base):
     llm_model: Mapped[str] = mapped_column(String(100))
     embedding_model: Mapped[str] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Set when a person has approved the whole scorecard. After that it cannot change.
+    finalized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     transcript: Mapped[Transcript] = relationship()
     rubric: Mapped[Rubric] = relationship()
@@ -173,6 +175,11 @@ class ScorecardSkill(Base):
     draft_score: Mapped[int | None]
     # How many quotes the model proposed that are not in the transcript.
     rejected_quotes: Mapped[int]
+    # The person's decision. Kept next to the draft, so it stays visible what was changed.
+    final_score: Mapped[int | None]
+    note: Mapped[str | None] = mapped_column(Text)
+    # Needed because an empty final score can be a decision too: "we cannot rate this".
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     scorecard: Mapped[Scorecard] = relationship(back_populates="skills")
     rubric_skill: Mapped[RubricSkill] = relationship()
@@ -185,6 +192,10 @@ class ScorecardSkill(Base):
     __table_args__ = (
         UniqueConstraint("scorecard_id", "rubric_skill_id"),
         CheckConstraint("rejected_quotes >= 0", name="rejected_not_negative"),
+        CheckConstraint(
+            "reviewed_at IS NOT NULL OR (final_score IS NULL AND note IS NULL)",
+            name="decision_has_review",
+        ),
     )
 
     @property
