@@ -6,8 +6,8 @@ the transcript has no evidence for a skill, the scorecard says "not covered" ins
 A human always makes the final decision.
 
 **Status:** early development. The code can parse and store a transcript, find the answers closest to
-each rubric skill, collect checked quotes from them and rate a skill from those quotes. There are no
-scorecards or endpoints yet.
+each rubric skill, collect checked quotes from them and draft a rating for every skill in a rubric.
+Scorecards are not saved and there are no endpoints yet.
 [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
 
 ## Transcript formats
@@ -38,6 +38,18 @@ Kafka". What people see is always the transcript's own text, not the model's cop
 The model that suggests a score sees only the checked quotes and the rubric levels, not the rest of
 the transcript. It has to say which quotes support the score. A score that is not in the rubric, or
 that points to no quote, is an error and never reaches a scorecard.
+
+Each skill ends up as one of these:
+
+| Status | Meaning |
+| --- | --- |
+| `rated` | There is a suggested score and at least one quote that supports it |
+| `unclear` | The skill came up, but the quotes do not say enough to choose a level |
+| `not_covered` | No checked quote was found. The model is not asked for a score |
+
+Quotes that the score is not based on are kept as well, so a person can see what was left out. The
+number of rejected quotes is kept too. If a skill is "not covered" but quotes were rejected, it is
+worth reading the transcript.
 
 ## Models
 

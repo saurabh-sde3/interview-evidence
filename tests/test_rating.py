@@ -66,6 +66,10 @@ def test_ratings_without_a_basis_are_refused(score, numbers, message):
         rate_skill(KAFKA, EVIDENCE, ScriptedLlm(score, numbers))
 
 
+def test_the_model_may_say_that_the_quotes_are_not_enough():
+    assert rate_skill(KAFKA, EVIDENCE, ScriptedLlm(None, [])) is None
+
+
 def test_a_skill_without_evidence_is_never_sent_to_the_model():
     llm = ScriptedLlm(3, [1])
 
@@ -79,8 +83,10 @@ def test_a_skill_without_evidence_is_never_sent_to_the_model():
     [
         ("We ran consumers in production.", 3),
         ("I can explain ordering and partitions.", 5),
-        ("It was fine.", 1),
+        ("It was fine.", None),
     ],
 )
 def test_the_fake_picks_the_level_with_most_shared_words(said, score):
-    assert rate_skill(KAFKA, quotes(said), FakeLlm()).score == score
+    rating = rate_skill(KAFKA, quotes(said), FakeLlm())
+
+    assert (rating.score if rating else None) == score

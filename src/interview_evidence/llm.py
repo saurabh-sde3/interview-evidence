@@ -49,9 +49,13 @@ class ProposedRating(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    score: int = Field(description="The score of the rubric level that fits the quotes best.")
+    score: int | None = Field(
+        description="The score of the rubric level that fits the quotes best. "
+        "Null if the quotes do not say enough to choose a level."
+    )
     quotes: list[int] = Field(
-        description="The numbers of the quotes that support this score, counted from 1."
+        description="The numbers of the quotes that support this score, counted from 1. "
+        "Empty if there is no score."
     )
 
 
@@ -118,4 +122,6 @@ class FakeLlm:
 
         # On a tie the lowest score wins, so the fake never gives credit without a reason.
         best = max(levels, key=lambda level: (shared_words(level), -level.score))
+        if not shared_words(best):
+            return ProposedRating(score=None, quotes=[])
         return ProposedRating(score=best.score, quotes=list(range(1, len(quotes) + 1)))

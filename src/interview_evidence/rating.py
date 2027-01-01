@@ -18,8 +18,10 @@ class Rating:
     evidence: list[Evidence]
 
 
-def rate_skill(skill: RubricSkill, evidence: Sequence[Evidence], llm: LlmProvider) -> Rating:
+def rate_skill(skill: RubricSkill, evidence: Sequence[Evidence], llm: LlmProvider) -> Rating | None:
     """Suggest a score for one skill, using only quotes that were already verified.
+
+    None means the quotes do not say enough to choose a level.
 
     A bad answer raises an error instead of being corrected. Moving a score to the nearest level
     would be a guess that looks like a rating.
@@ -29,6 +31,8 @@ def rate_skill(skill: RubricSkill, evidence: Sequence[Evidence], llm: LlmProvide
     levels = [RubricLevel.model_validate(level) for level in skill.levels]
     proposed = llm.propose_rating(skill.name, levels, [item.text for item in evidence])
 
+    if proposed.score is None:
+        return None
     if proposed.score not in {level.score for level in levels}:
         raise InvalidRatingError(f"The rubric has no level with score {proposed.score}.")
     if not proposed.quotes:
