@@ -35,7 +35,7 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 
 ## 6. API
 - [x] Rubric endpoints
-- [ ] Transcript upload endpoints
+- [x] Transcript upload endpoints
 - [ ] Scorecard endpoints
 
 ## 7. Background processing

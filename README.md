@@ -7,8 +7,8 @@ A human always makes the final decision.
 
 **Status:** early development. The code can parse and store a transcript, find the answers closest to
 each rubric skill, collect checked quotes from them and save a draft scorecard with a result for every
-skill in a rubric. A person can then review and finalize it. The API covers rubrics so far; the rest
-is not reachable over HTTP yet.
+skill in a rubric. A person can then review and finalize it. The API covers rubrics and
+transcripts so far; scorecards are not reachable over HTTP yet.
 [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
 
 ## Transcript formats
@@ -19,6 +19,8 @@ is not reachable over HTTP yet.
 | `vtt` | WebVTT, with speakers in `<v Name>` tags or as `Name: ...` |
 | `srt` | SubRip, with speakers as `Name: ...` |
 | `notes` | Free-form notes. Each paragraph or list item is kept as its own entry, without a speaker |
+
+A transcript can be pasted as text or uploaded as a UTF-8 file of up to 2 MB.
 
 The person uploading chooses the format, because `SQL: strong` in notes looks just like a speaker
 name. When the source doesn't say who spoke, the speaker stays empty instead of being guessed.

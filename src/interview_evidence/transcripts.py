@@ -2,7 +2,8 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from interview_evidence.models import Scorecard, Transcript, TranscriptChunk, TranscriptTurn
-from interview_evidence.schemas import TranscriptCreate, TranscriptFormat
+from interview_evidence.parsing import TranscriptError, parse_transcript
+from interview_evidence.schemas import MAX_TURNS, TranscriptCreate, TranscriptFormat
 
 
 class CandidateError(ValueError):
@@ -22,6 +23,18 @@ def create_transcript(session: Session, data: TranscriptCreate) -> Transcript:
     session.add(transcript)
     session.flush()
     return transcript
+
+
+def import_transcript(
+    session: Session, title: str, source: str, source_format: TranscriptFormat
+) -> Transcript:
+    """Parse the text of a transcript and add it to the session, or raise TranscriptError."""
+    turns = parse_transcript(source, source_format)
+    if len(turns) > MAX_TURNS:
+        raise TranscriptError(f"The transcript has more than {MAX_TURNS} turns.")
+    return create_transcript(
+        session, TranscriptCreate(title=title, source_format=source_format, turns=turns)
+    )
 
 
 def list_speakers(transcript: Transcript) -> list[str]:

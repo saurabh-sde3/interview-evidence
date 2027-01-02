@@ -26,6 +26,10 @@ def _text(max_length: int):
     ]
 
 
+Title = _text(200)
+MAX_TURNS = 20_000
+
+
 class RubricLevel(BaseModel):
     """What a given score looks like for one skill."""
 
@@ -54,7 +58,7 @@ class RubricSkillCreate(BaseModel):
 class RubricCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    title: _text(200)
+    title: Title
     skills: list[RubricSkillCreate] = Field(min_length=1, max_length=30)
 
     @model_validator(mode="after")
@@ -105,6 +109,6 @@ class TurnCreate(BaseModel):
 class TranscriptCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    title: _text(200)
+    title: Title
     source_format: TranscriptFormat
-    turns: list[TurnCreate] = Field(min_length=1, max_length=20_000)
+    turns: list[TurnCreate] = Field(min_length=1, max_length=MAX_TURNS)
