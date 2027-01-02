@@ -5,9 +5,10 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, make_url, text
+from sqlalchemy import Connection, Engine, make_url, text
 from sqlalchemy.orm import Session
 
+from interview_evidence.api.deps import get_session
 from interview_evidence.config import Settings
 from interview_evidence.db import build_engine
 from interview_evidence.main import create_app
@@ -59,16 +60,35 @@ def migrated_engine(engine: Engine, alembic_config: Config) -> Engine:
 
 
 @pytest.fixture
-def session(migrated_engine: Engine) -> Iterator[Session]:
-    """A session whose changes are always rolled back, even if the test commits."""
+def connection(migrated_engine: Engine) -> Iterator[Connection]:
+    """A connection whose changes are always rolled back, even if the test commits."""
     with migrated_engine.connect() as connection:
         transaction = connection.begin()
-        with Session(connection, join_transaction_mode="create_savepoint") as session:
-            yield session
+        yield connection
         transaction.rollback()
+
+
+@pytest.fixture
+def session(connection: Connection) -> Iterator[Session]:
+    with Session(connection, join_transaction_mode="create_savepoint") as session:
+        yield session
 
 
 @pytest.fixture
 def client(settings: Settings, migrated_engine: Engine) -> Iterator[TestClient]:
     with TestClient(create_app(settings)) as test_client:
+        yield test_client
+
+
+@pytest.fixture
+def api(settings: Settings, connection: Connection) -> Iterator[TestClient]:
+    """A client whose requests each get their own session, as in production, but leave no data."""
+
+    def rolled_back_session() -> Iterator[Session]:
+        with Session(connection, join_transaction_mode="create_savepoint") as session:
+            yield session
+
+    app = create_app(settings)
+    app.dependency_overrides[get_session] = rolled_back_session
+    with TestClient(app) as test_client:
         yield test_client

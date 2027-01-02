@@ -7,7 +7,8 @@ A human always makes the final decision.
 
 **Status:** early development. The code can parse and store a transcript, find the answers closest to
 each rubric skill, collect checked quotes from them and save a draft scorecard with a result for every
-skill in a rubric. A person can then review and finalize it. There are no endpoints yet.
+skill in a rubric. A person can then review and finalize it. The API covers rubrics so far; the rest
+is not reachable over HTTP yet.
 [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
 
 ## Transcript formats

@@ -34,7 +34,7 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 - [x] Human review: change a rating, add a note, finalize
 
 ## 6. API
-- [ ] Rubric endpoints
+- [x] Rubric endpoints
 - [ ] Transcript upload endpoints
 - [ ] Scorecard endpoints
 

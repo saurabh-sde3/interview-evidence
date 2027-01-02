@@ -1,12 +1,28 @@
 from enum import StrEnum
 from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
+
+
+def _reject_null_character(value: str) -> str:
+    # Valid in JSON, but Postgres cannot store it and would fail with a server error.
+    if "\0" in value:
+        raise ValueError("text cannot contain a null character")
+    return value
 
 
 def _text(max_length: int):
     return Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length)
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length),
+        AfterValidator(_reject_null_character),
     ]
 
 

@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from interview_evidence import __version__
-from interview_evidence.api import health
+from interview_evidence.api import health, rubrics
 from interview_evidence.config import Settings, get_settings
 from interview_evidence.db import build_engine
 
@@ -38,4 +38,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.engine = engine
     app.include_router(health.router)
+    app.include_router(rubrics.router)
     return app
