@@ -116,7 +116,7 @@ def choose_candidate(
     transcript_id: uuid.UUID, choice: CandidateChoice, session: SessionDep
 ) -> Transcript:
     """Mark the speaker whose words may be used as evidence."""
-    transcript = get_or_404(session, Transcript, transcript_id)
+    transcript = get_or_404(session, Transcript, transcript_id, lock=True)
     mark_candidate(session, transcript, choice.speaker)
     session.commit()
     return transcript

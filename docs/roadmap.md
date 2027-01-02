@@ -36,7 +36,8 @@ Each item is meant to be one small, tested change. Items are done roughly in ord
 ## 6. API
 - [x] Rubric endpoints
 - [x] Transcript upload endpoints
-- [ ] Scorecard endpoints
+- [x] Draft and read scorecards
+- [ ] Review and finalize scorecards
 
 ## 7. Background processing
 - [ ] LocalStack in Docker Compose, transcript files in S3

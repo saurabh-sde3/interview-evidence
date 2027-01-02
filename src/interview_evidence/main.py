@@ -5,10 +5,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from interview_evidence import __version__
-from interview_evidence.api import health, rubrics, transcripts
+from interview_evidence.api import health, rubrics, scorecards, transcripts
 from interview_evidence.api.errors import add_error_handlers
 from interview_evidence.config import Settings, get_settings
 from interview_evidence.db import build_engine
+from interview_evidence.embeddings import FakeEmbedder
+from interview_evidence.llm import FakeLlm
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -38,8 +40,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.engine = engine
+    app.state.embedder = FakeEmbedder()
+    app.state.llm = FakeLlm()
     app.include_router(health.router)
     app.include_router(rubrics.router)
     app.include_router(transcripts.router)
+    app.include_router(scorecards.router)
     add_error_handlers(app)
     return app

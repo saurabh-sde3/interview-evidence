@@ -1,8 +1,9 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from interview_evidence.chunking import chunk_transcript
 from interview_evidence.embeddings import Embedder
-from interview_evidence.models import Transcript, TranscriptChunk
+from interview_evidence.models import Transcript, TranscriptChunk, TranscriptTurn
 from interview_evidence.transcripts import delete_chunks
 
 
@@ -31,3 +32,17 @@ def index_transcript(
     session.add_all(saved)
     session.flush()
     return saved
+
+
+def ensure_indexed(session: Session, transcript: Transcript, embedder: Embedder) -> None:
+    """Index the transcript unless that was already done with this embedding model."""
+    indexed = (
+        select(TranscriptChunk.id)
+        .join(TranscriptChunk.turn)
+        .where(
+            TranscriptTurn.transcript_id == transcript.id,
+            TranscriptChunk.embedding_model == embedder.model,
+        )
+    )
+    if session.scalar(indexed.limit(1)) is None:
+        index_transcript(session, transcript, embedder)
