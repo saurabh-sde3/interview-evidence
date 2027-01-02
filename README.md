@@ -7,8 +7,8 @@ A human always makes the final decision.
 
 **Status:** early development. The code can parse and store a transcript, find the answers closest to
 each rubric skill, collect checked quotes from them and save a draft scorecard with a result for every
-skill in a rubric. A person can then review and finalize it. The API can do all of this
-except the review.
+skill in a rubric. A person can then review and finalize it. All of this works over
+the API. There is no web page or authentication yet, so run it only on your own machine.
 [docs/roadmap.md](docs/roadmap.md) shows what is done and what comes next.
 
 ## Transcript formats
@@ -71,6 +71,21 @@ A scorecard can be finalized only when every skill has been reviewed. After that
 The embedding model and the language model are both offline fakes for now. They compare shared
 words, so they are free and repeatable, which suits local work and tests, but they do not understand
 meaning. Real models will plug into the same interfaces.
+
+## Using the API
+
+| Step | Request |
+| --- | --- |
+| 1. Add a rubric | `POST /rubrics` |
+| 2. Add a transcript | `POST /transcripts` with pasted text, or `POST /transcripts/upload` with a file |
+| 3. Mark the candidate | `PUT /transcripts/{id}/candidate` (not needed for notes) |
+| 4. Draft a scorecard | `POST /scorecards` with the transcript and rubric ids |
+| 5. Review each skill | `PUT /scorecards/{id}/skills/{skill_id}/review` |
+| 6. Approve it | `POST /scorecards/{id}/finalize` |
+
+A request that is not valid gets a 422. A request that does not fit what is saved, like changing a
+final scorecard, gets a 409. Both say why, and neither repeats the interview text. Drafting happens
+within the request for now.
 
 ## Run it locally
 

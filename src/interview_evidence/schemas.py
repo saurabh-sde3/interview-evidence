@@ -27,6 +27,10 @@ def _text(max_length: int):
 
 
 Title = _text(200)
+# May be blank, because an empty text box means there is no note.
+ReviewNote = Annotated[
+    str, StringConstraints(max_length=2000), AfterValidator(_reject_null_character)
+]
 MAX_TURNS = 20_000
 
 

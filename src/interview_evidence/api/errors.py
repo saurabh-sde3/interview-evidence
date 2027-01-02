@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 
 from interview_evidence.parsing import TranscriptError
 from interview_evidence.rating import InvalidRatingError
+from interview_evidence.reviews import ReviewError
 from interview_evidence.transcripts import CandidateError
 
 logger = logging.getLogger(__name__)
@@ -15,6 +16,7 @@ def add_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, invalid_request)
     app.add_exception_handler(TranscriptError, unreadable)
     app.add_exception_handler(CandidateError, conflict)
+    app.add_exception_handler(ReviewError, conflict)
     app.add_exception_handler(InvalidRatingError, unusable_answer)
 
 
